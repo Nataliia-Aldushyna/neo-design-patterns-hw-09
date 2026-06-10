@@ -1,79 +1,163 @@
-# Домашнє завдання до Теми Поведінкові патерни Ітератор та Шаблонний метод
+# 📤 User Statistics Export System (TypeScript)
+### Домашнє завдання до Теми 9 — Template Method & Iterator Patterns
 
-# Реалізація патерну Шаблонний метод
+## 🎯 Мета роботи
 
-## Опис завдання
+Реалізувати систему експорту користувацької статистики з використанням поведінкового патерну **Template Method (Шаблонний метод)** та створити власні **Iterator (Ітератори)** для обходу експортованих даних у різних форматах.
 
-У цьому домашньому завданні вам необхідно реалізувати експорт користувацької статистики, використовуючи патерн Шаблонний метод. Ви повинні виокремити загальний алгоритм експорту у базовому класі, залишивши деталі форматування у конкретних підкласах.
+Дані користувачів завантажуються з API:
 
-Дані користувачів мають бути завантажені з API `https://jsonplaceholder.typicode.com/users`. Система повинна підтримувати експорт у три формати: CSV, JSON та XML.
-
-Завдання має на меті навчити вас:
-
-- виокремлювати сталі етапи алгоритму;
-- інкапсулювати алгоритм у базовому класі;
-- реалізовувати варіативну поведінку через абстрактні та hook-методи.
-
-# Реалізація ітераторів для експортованих файлів
-
-## Опис завдання
-
-Після реалізації експорту користувачів у формати CSV, JSON та XML, необхідно створити окремі ітератори для обходу даних, збережених у цих файлах.
-
-Ітератори повинні надавати послідовний обхід елементів, інкапсулюючи логіку читання та парсингу файлів.
-
-Мета цієї частини завдання:
-
-- навчитися створювати власні ітератори для різних джерел даних;
-- практикувати інкапсуляцію обходу структури даних;
-- продемонструвати розуміння протоколу ітераторів.
-
-Структура проєкту:
-
-```
-/
-└── src/
-    ├── exporters/
-    │   ├── DataExporter.ts     # Базовий клас з шаблонним методом
-    │   ├── CsvExporter.ts      # Експорт у CSV
-    │   ├── JsonExporter.ts     # Експорт у JSON
-    │   └── XmlExporter.ts      # Експорт у XML
-    ├── iterators/
-    │   ├── CsvIterator.ts
-    │   ├── JsonIterator.ts
-    │   └── XmlIterator.ts
-    ├── data/
-    │   └── UserData.ts         # Тип даних користувачів
-    ├── main-iterate.ts
-    └── main.ts
+```txt
+https://jsonplaceholder.typicode.com/users
 ```
 
-**Запуск:**
+Система підтримує експорт у формати:
 
+- CSV
+- JSON
+- XML
+
+---
+
+## 🏗️ Реалізована функціональність
+
+✅ Завантаження користувачів із зовнішнього API
+
+✅ Відбір лише необхідних полів:
+
+- id
+- name
+- email
+- phone
+
+✅ Сортування користувачів за ім'ям
+
+✅ Експорт у формати CSV, JSON та XML
+
+✅ Реалізація hook-методів:
+
+- beforeRender()
+- afterRender()
+
+✅ Перевизначення `afterRender()` у `XmlExporter`
+
+✅ Додавання коментаря з датою генерації в XML
+
+✅ Реалізація окремих ітераторів для CSV, JSON та XML
+
+✅ Підтримка обходу через `for...of`
+
+---
+
+## 🧠 Застосовані патерни
+
+### 📤 Template Method (Шаблонний метод)
+
+Патерн **Template Method** реалізовано у базовому класі `DataExporter`.
+
+Клас `DataExporter` інкапсулює загальний алгоритм експорту та визначає сталу послідовність кроків.
+
+### ⚙️ Алгоритм export()
+
+```txt
+load()
+↓
+transform()
+↓
+beforeRender()
+↓
+render()
+↓
+afterRender()
+↓
+save()
 ```
-npx ts-node ./src/main.ts
+
+Метод `export()` є шаблонним методом і викликає всі кроки у фіксованому порядку.
+
+Конкретні класи:
+
+- `CsvExporter`
+- `JsonExporter`
+- `XmlExporter`
+
+наслідують `DataExporter` і реалізують тільки форматування та збереження у відповідний файл.
+
+---
+
+### 🪝 Hook methods
+
+У базовому класі реалізовані hook-методи:
+
+```ts
+protected beforeRender(): void {
+  // hook
+}
+
+protected afterRender(): void {
+  // hook
+}
 ```
 
-## Очікуваний результат \src\main.ts
+За замовчуванням вони мають порожню реалізацію та можуть бути перевизначені у підкласах.
 
-Після запуску демонстраційного файлу `main.ts` командою:
+У цьому проєкті `afterRender()` перевизначено в `XmlExporter` для додавання коментаря з датою генерації:
+
+```xml
+<!-- Експорт згенеровано: 2026-06-10T14:31:59.863Z -->
+```
+
+---
+
+### 🔁 Iterator (Ітератор)
+
+Для кожного формату реалізовано окремий ітератор:
+
+- `CsvIterator`
+- `JsonIterator`
+- `XmlIterator`
+
+Кожен ітератор:
+
+- самостійно відкриває та читає файл;
+- парсить дані у масив `UserData`;
+- реалізує `[Symbol.iterator]()`;
+- повертає користувачів по одному;
+- сумісний із конструкцією `for...of`.
+
+---
+
+## 🚀 Запуск експорту
+
+Створення файлів експорту:
 
 ```bash
-npx ts-node ./src/main.ts
+npx ts-node src/main.ts
 ```
 
-повинні створитися три файли з відповідними форматами:
+Після виконання буде створено:
 
-**`users.csv`**
+```txt
+dist/
+├── users.csv
+├── users.json
+└── users.xml
+```
 
-```css
+---
+
+## 📄 Приклад CSV
+
+```csv
 id,name,email,phone
 5,Chelsey Dietrich,Lucio_Hettinger@annie.ca,(254)954-1289
 10,Clementina DuBuque,Rey.Padberg@karina.biz,024-648-3804
-...
+3,Clementine Bauch,Nathan@yesenia.net,1-463-123-4447
 ```
 
-**`users.json`**
+---
+
+## 📄 Приклад JSON
 
 ```json
 [
@@ -88,18 +172,13 @@ id,name,email,phone
     "name": "Clementina DuBuque",
     "email": "Rey.Padberg@karina.biz",
     "phone": "024-648-3804"
-  },
-  {
-    "id": 3,
-    "name": "Clementine Bauch",
-    "email": "Nathan@yesenia.net",
-    "phone": "1-463-123-4447"
-  },
-  ...
+  }
 ]
 ```
 
-**`users.xml`**
+---
+
+## 📄 Приклад XML
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -110,28 +189,25 @@ id,name,email,phone
     <email>Lucio_Hettinger@annie.ca</email>
     <phone>(254)954-1289</phone>
   </user>
-  <user>
-    <id>10</id>
-    <name>Clementina DuBuque</name>
-    <email>Rey.Padberg@karina.biz</email>
-    <phone>024-648-3804</phone>
-  </user>
-  <user>
-    <id>3</id>
-    <name>Clementine Bauch</name>
-    <email>Nathan@yesenia.net</email>
-    <phone>1-463-123-4447</phone>
-  </user>
-  ...
 </users>
-<!-- Експорт згенеровано: 2024-04-28T18:00:30.123Z -->
+<!-- Експорт згенеровано: 2026-06-10T14:31:59.863Z -->
 ```
 
-## Очікуваний результат src\main-iterate.ts
+---
 
-Після запуску ітератора для кожного файлу у консолі мають виводитись об'єкти типу `UserData`, наприклад:
+## 🔁 Запуск ітераторів
+
+Після генерації файлів можна запустити обхід даних:
 
 ```bash
+npx ts-node src/main-iterate.ts
+```
+
+---
+
+## 📋 Приклад роботи ітераторів
+
+```txt
 --- CSV ---
 {
   id: 5,
@@ -139,13 +215,69 @@ id,name,email,phone
   email: 'Lucio_Hettinger@annie.ca',
   phone: '(254)954-1289'
 }
+
+--- JSON ---
 {
-  id: 10,
-  name: 'Clementina DuBuque',
-  email: 'Rey.Padberg@karina.biz',
-  phone: '024-648-3804'
+  id: 5,
+  name: 'Chelsey Dietrich',
+  email: 'Lucio_Hettinger@annie.ca',
+  phone: '(254)954-1289'
 }
-...
+
+--- XML ---
+{
+  id: 5,
+  name: 'Chelsey Dietrich',
+  email: 'Lucio_Hettinger@annie.ca',
+  phone: '(254)954-1289'
+}
 ```
 
-Для всіх трьох форматів CSV, JSON, XML обхід повинен працювати однаково — по одному користувачу за ітерацію.
+---
+
+## ➕ Додавання нового формату експорту
+
+Для підтримки нового формату потрібно:
+
+1. Створити новий клас-експортер, який наслідує `DataExporter`.
+2. Реалізувати методи:
+
+```ts
+protected render(): string;
+protected save(): void;
+```
+
+3. За потреби перевизначити hook-методи:
+
+```ts
+protected beforeRender(): void;
+protected afterRender(): void;
+```
+
+4. Створити окремий ітератор для нового формату.
+
+Загальний алгоритм експорту змінювати не потрібно, оскільки він уже визначений у базовому класі `DataExporter`.
+
+---
+
+## 📁 Структура проєкту
+
+```txt
+src/
+├── exporters/
+│   ├── DataExporter.ts
+│   ├── CsvExporter.ts
+│   ├── JsonExporter.ts
+│   └── XmlExporter.ts
+│
+├── iterators/
+│   ├── CsvIterator.ts
+│   ├── JsonIterator.ts
+│   └── XmlIterator.ts
+│
+├── data/
+│   └── UserData.ts
+│
+├── main.ts
+└── main-iterate.ts
+```
