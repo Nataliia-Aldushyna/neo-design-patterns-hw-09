@@ -4,12 +4,33 @@ import { dirname } from "path";
 
 export class XmlExporter extends DataExporter {
   protected render(): string {
-    // TODO
+    const items = this.data
+      .map(
+        (user) =>
+          `  <user>
+    <id>${user.id}</id>
+    <name>${user.name}</name>
+    <email>${user.email}</email>
+    <phone>${user.phone}</phone>
+  </user>`
+      )
+      .join("\n");
+
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<users>\n${items}\n</users>`;
   }
 
-  // TODO afterRender
+  protected afterRender(): void {
+    this.result += `\n<!-- Експорт згенеровано: ${new Date().toISOString()} -->`;
+  }
 
   protected save(): void {
-    // TODO
+    const filePath = "./dist/users.xml";
+    const dir = dirname(filePath);
+
+    if (!existsSync(dir)) {
+      mkdirSync(dir, { recursive: true });
+    }
+
+    writeFileSync(filePath, this.result, "utf-8");
   }
 }
